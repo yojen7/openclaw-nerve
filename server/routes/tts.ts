@@ -26,6 +26,7 @@ import { synthesizeOpenAI } from '../services/openai-tts.js';
 import { synthesizeReplicate } from '../services/replicate-tts.js';
 import { synthesizeEdge } from '../services/edge-tts.js';
 import { synthesizeXiaomi } from '../services/xiaomi-tts.js';
+import { synthesizeInworld } from '../services/inworld-tts.js';
 import { rateLimitTTS, rateLimitGeneral } from '../middleware/rate-limit.js';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
@@ -41,7 +42,7 @@ const ttsSchema = z.object({
     .refine((s) => s.trim().length > 0, 'Text cannot be empty or whitespace'),
   voice: z.string().optional(),
   // Accept both old ("qwen") and new ("replicate") values
-  provider: z.enum(['openai', 'replicate', 'qwen', 'edge', 'xiaomi']).optional(),
+  provider: z.enum(['openai', 'replicate', 'qwen', 'edge', 'xiaomi', 'inworld']).optional(),
   model: z.string().optional(),
 });
 
@@ -73,6 +74,7 @@ app.post(
       const voice = rawVoice;
 
       // Resolve effective provider: explicit > openai (if key) > replicate (if key) > edge
+      const useInworld = provider === 'inworld';
       const useXiaomi = provider === 'xiaomi';
       const useReplicate =
         provider === 'replicate' ||
@@ -80,7 +82,9 @@ app.post(
       const useEdge =
         provider === 'edge' ||
         (!provider && !config.openaiApiKey && !config.replicateApiToken);
-      const effectiveProvider = useXiaomi
+      const effectiveProvider = useInworld
+        ? 'inworld'
+        : useXiaomi
         ? 'xiaomi'
         : useEdge
           ? 'edge'
@@ -105,7 +109,9 @@ app.post(
       }
 
       let result;
-      if (effectiveProvider === 'xiaomi') {
+      if (effectiveProvider === 'inworld') {
+        result = await synthesizeInworld(text, voice, model);
+      } else if (effectiveProvider === 'xiaomi') {
         result = await synthesizeXiaomi(text, { model, voice });
       } else if (effectiveProvider === 'edge') {
         result = await synthesizeEdge(text, voice);
@@ -144,6 +150,7 @@ const TTS_CONFIG_SCHEMA: Record<string, string[]> = {
   openai: ['model', 'voice', 'instructions'],
   edge: ['voice'],
   xiaomi: ['model', 'voice', 'style'],
+  inworld: ['model', 'voice', 'temperature', 'speed'],
 };
 
 /** Validate TTS config patch — only allow known keys with string values */

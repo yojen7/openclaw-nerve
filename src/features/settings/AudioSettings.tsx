@@ -426,6 +426,10 @@ const PROVIDER_MODELS: Record<TTSProvider, { value: string; label: string }[]> =
     { value: 'mimo-v2-tts', label: 'mimo-v2-tts' },
   ],
   edge: [],
+  inworld: [
+    { value: 'inworld-tts-1.5-max', label: 'TTS 1.5 Max' },
+    { value: 'inworld-tts-1.5-mini', label: 'TTS 1.5 Mini (faster)' },
+  ],
 };
 
 /** Settings section for notification sounds, TTS provider/model, and wake-word toggle. */
@@ -723,7 +727,7 @@ export function AudioSettings({
       {showOutput && (
         <div className="space-y-2">
           <span className="cockpit-field-label">TTS Provider</span>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => onTtsProviderChange('openai')}
@@ -755,6 +759,14 @@ export function AudioSettings({
               className="shell-chip min-h-11 flex-1 justify-center rounded-2xl px-3 py-2 text-sm font-medium"
             >
               Xiaomi Mimo
+            </button>
+            <button
+              type="button"
+              onClick={() => onTtsProviderChange('inworld')}
+              data-active={ttsProvider === 'inworld'}
+              className="shell-chip min-h-11 flex-1 justify-center rounded-2xl px-3 py-2 text-sm font-medium"
+            >
+              Inworld
             </button>
           </div>
           <p className="cockpit-field-hint px-1">Choose the voice engine first, then tune the model and speaking style below.</p>

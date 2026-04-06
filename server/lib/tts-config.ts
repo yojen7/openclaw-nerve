@@ -55,6 +55,17 @@ export interface TTSVoiceConfig {
     /** Optional default Xiaomi style prompt */
     style: string;
   };
+  /** Inworld TTS settings */
+  inworld: {
+    /** Inworld model ID (inworld-tts-1.5-max, inworld-tts-1.5-mini) */
+    model: string;
+    /** Voice ID (e.g. Ashley, Serena, Selene) */
+    voice: string;
+    /** Temperature — controls expressiveness/variation (0.0-2.0, default 1.0) */
+    temperature: string;
+    /** Talking speed multiplier (0.5-2.0, default 1.0) */
+    speed: string;
+  };
 }
 
 const DEFAULTS: TTSVoiceConfig = {
@@ -78,6 +89,12 @@ const DEFAULTS: TTSVoiceConfig = {
     model: 'mimo-v2-tts',
     voice: 'mimo_default',
     style: '',
+  },
+  inworld: {
+    model: 'inworld-tts-1.5-max',
+    voice: 'Ashley',
+    temperature: '1.0',
+    speed: '1.0',
   },
 };
 
