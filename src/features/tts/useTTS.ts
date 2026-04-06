@@ -104,12 +104,27 @@ export function useTTS(enabled: boolean, provider: TTSProvider = 'openai', model
   return { speak };
 }
 
-/** Strip [tts:...] markers from text, returning cleaned text and the first TTS text found */
+/** Strip [tts:...] markers from text, returning cleaned text and the first TTS text found.
+ * Supports nested brackets (e.g. [tts:[happy] Hello!]) by matching the outermost [tts:...]. */
 export function extractTTSMarkers(text: string): { cleaned: string; ttsText: string | null } {
   let ttsText: string | null = null;
-  const cleaned = text.replace(/\[tts:([^\]]+)\]/g, (_, t) => {
-    if (ttsText === null) ttsText = t;
-    return '';
-  });
-  return { cleaned: cleaned.trim(), ttsText };
+  const marker = '[tts:';
+  let cleaned = text;
+  const start = cleaned.indexOf(marker);
+  if (start !== -1) {
+    let depth = 0;
+    let end = -1;
+    for (let i = start + marker.length; i < cleaned.length; i++) {
+      if (cleaned[i] === '[') depth++;
+      else if (cleaned[i] === ']') {
+        if (depth === 0) { end = i; break; }
+        depth--;
+      }
+    }
+    if (end !== -1) {
+      ttsText = cleaned.slice(start + marker.length, end);
+      cleaned = (cleaned.slice(0, start) + cleaned.slice(end + 1)).trim();
+    }
+  }
+  return { cleaned, ttsText };
 }

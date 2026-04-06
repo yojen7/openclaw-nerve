@@ -4,6 +4,8 @@ import { ImageLightbox } from './ImageLightbox';
 import { isMessageCollapsible } from './types';
 import { decodeHtmlEntities } from '@/lib/formatting';
 import { isStructuredMarkdown } from '@/lib/text/isStructuredMarkdown';
+import { useSettings } from '@/contexts/SettingsContext';
+import { buildVoiceFallbackText } from '@/hooks/useChatTTS';
 import type { ChatMsg } from './types';
 
 // Lazy-load markdown renderer (includes highlight.js)
@@ -81,6 +83,13 @@ function MessageBubbleInner({ msg, index, isCollapsed, isMemoryCollapsed, memory
   const isCollapsible = isMessageCollapsible(msg);
   const [copied, setCopied] = useState(false);
   const [sysExpanded, setSysExpanded] = useState(false);
+  const { speak, soundEnabled } = useSettings();
+
+  const handleSpeak = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    const text = buildVoiceFallbackText(msg.rawText);
+    if (text) speak(text);
+  }, [msg.rawText, speak]);
 
   // useCallback must be called unconditionally (before any early returns)
   const handleCopy = useCallback(async (e: React.MouseEvent) => {
@@ -312,6 +321,16 @@ function MessageBubbleInner({ msg, index, isCollapsed, isMemoryCollapsed, memory
           {/* Action buttons — visible on hover */}
           {!msg.streaming && (
             <div className="absolute top-0 right-3 hidden gap-1 opacity-0 transition-opacity group-hover:opacity-100 sm:right-4 sm:flex">
+              {/* Speak button */}
+              {isAssistant && soundEnabled && (
+                <button
+                  className="cockpit-toolbar-button min-h-7 px-2 text-[0.667rem]"
+                  aria-label="Speak message"
+                  onClick={handleSpeak}
+                >
+                  SPEAK
+                </button>
+              )}
               {/* Copy button */}
               <button
                 className="cockpit-toolbar-button min-h-7 px-2 text-[0.667rem]"
