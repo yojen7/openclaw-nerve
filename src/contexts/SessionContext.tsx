@@ -161,6 +161,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const data = await res.json();
         if (data.agentName) {
           setAgentName(data.agentName);
+          document.title = `${data.agentName} - Nerve`;
         }
       } catch (err) {
         if (err instanceof Error && err.name !== 'AbortError') {
